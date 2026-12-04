@@ -1,19 +1,11 @@
 from pathlib import Path
 
 
+TRANSLATION = str.maketrans({"#": "1", ".": "0"})
+
+
 def row_to_bin(row: str) -> int:
-    mask = 0
-    for char in row:
-        if char not in ("#", "."):
-            continue
-        mask = (mask << 1) | (1 if char == "#" else 0)
-    return mask
-
-
-def delta_filled(mask: int, k: int) -> bool:
-    if mask & 1 and (mask >> k) & 1:
-        return True
-    return False
+    return int(row.strip().translate(TRANSLATION), 2)
 
 
 def main():
@@ -26,10 +18,8 @@ def main():
     for i in range(n - 1):
         for j in range(i + 1, n):
             mask = bin_rows[i] & bin_rows[j]
-            while mask:
-                if delta_filled(mask, j - i):
-                    count += 1
-                mask = (mask >> 1)
+            squares_mask = mask & (mask >> (j - i))
+            count += squares_mask.bit_count()
     print(count)
 
 
