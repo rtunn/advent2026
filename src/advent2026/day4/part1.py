@@ -19,7 +19,6 @@ class ShortestCycle:
                     return False
         return True
 
-
     def get_cycle_size(self) -> int:
         for size in range(1, len(self.barcode) + 1):
             if self._is_cycle(size):
