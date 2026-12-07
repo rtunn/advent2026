@@ -4,33 +4,26 @@ from pathlib import Path
 class ShortestCycle:
     def __init__(self, barcode: str):
         self.barcode = barcode
-        self.corpus = list(set((char for char in barcode if char != "?")))
 
-    def _is_cycle(self, curr: str, size: int) -> bool:
-        if len(curr) > size:
-            raise ValueError("curr exceeds size")
-        if len(curr) == size:
-            for i in range(len(self.barcode)):
+    def _is_cycle(self, size: int) -> bool:
+        for offset in range(size):
+            seen = None
+            for i in range(offset, len(self.barcode), size):
                 char = self.barcode[i]
                 if char == "?":
                     continue
-                candidate_idx = i % size
-                if curr[candidate_idx] != char:
+                if seen is None:
+                    seen = char
+                    continue
+                if seen != char:
                     return False
-            return True
-        for char in self.corpus:
-            tmp = curr + char
-            if self._is_cycle(tmp, size):
-                return True
-        return False
+        return True
+
 
     def get_cycle_size(self) -> int:
-        if len(self.corpus) <= 1:
-            return 1
         for size in range(1, len(self.barcode) + 1):
-            for char in self.corpus:
-                if self._is_cycle(char, size):
-                    return size
+            if self._is_cycle(size):
+                return size
         raise ValueError("No cycle found")
 
 
